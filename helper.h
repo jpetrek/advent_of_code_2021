@@ -585,6 +585,17 @@ namespace utility
             return ret;
         }
 
+        template <typename R, typename T>
+        static R accumulate(const T& data, R init)
+        {
+            R ret = init;
+            for (auto& i : data)
+            {
+                ret += i;
+            }
+            return ret;
+        }
+
         template <typename T>
         static std::pair<T, T> vector_to_pair(const std::vector<T>& v)
         {

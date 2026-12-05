@@ -118,3 +118,11 @@
 #include "Day10_2025.h"
 #include "Day11_2025.h"
 #include "Day12_2025.h"
+
+//-----------------------
+
+#include "Day1_2026.h"
+#include "Day2_2026.h"
+#include "Day3_2026.h"
+#include "Day4_2026.h"
+#include "Day5_2026.h"

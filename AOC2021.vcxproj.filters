@@ -318,6 +318,21 @@
     <ClInclude Include="Day12_2025.h">
       <Filter>2025</Filter>
     </ClInclude>
+    <ClInclude Include="Day1_2026.h">
+      <Filter>2026</Filter>
+    </ClInclude>
+    <ClInclude Include="Day2_2026.h">
+      <Filter>2026</Filter>
+    </ClInclude>
+    <ClInclude Include="Day3_2026.h">
+      <Filter>2026</Filter>
+    </ClInclude>
+    <ClInclude Include="Day4_2026.h">
+      <Filter>2026</Filter>
+    </ClInclude>
+    <ClInclude Include="Day5_2026.h">
+      <Filter>2026</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="2021">
@@ -334,6 +349,9 @@
     </Filter>
     <Filter Include="2025">
       <UniqueIdentifier>{27edeec3-627f-4335-b590-71a799e1d0a0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="2026">
+      <UniqueIdentifier>{fe1583d9-537c-448e-abb5-d803d8bc3151}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>
