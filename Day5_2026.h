@@ -48,11 +48,13 @@ class day<5, 2026> : public day_base<5,2026>
                 for (const std::string& button : buttons) 
                 {
                     size_t result = press_button(x, button);
-                    if (part2 && result > 9999) continue;
-                    if (!visited.contains(result))
+                    if (!(part2 && result > 9999))
                     {
-                        visited.insert(result);
-                        next.push_back(result);
+                        if (!visited.contains(result))
+                        {
+                            visited.insert(result);
+                            next.push_back(result);
+                        }
                     }
                 }
             }
@@ -65,7 +67,7 @@ class day<5, 2026> : public day_base<5,2026>
 
     void run_internal() override
     {
-        std::vector<std::string> buttons = split_and_convert<std::string>(input_reader().get_line(), ' ', [](const std::string& s) 
+        auto buttons = split_and_convert<std::string>(input_reader().get_line(), ' ', [](const auto& s) 
         {
             return s.substr(1, s.size() - 2);
         });

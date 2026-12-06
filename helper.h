@@ -785,6 +785,42 @@ namespace utility
             T val;
         };
 
+        template<typename TD>
+        class id_data_mapping
+        {
+            std::map<TD, size_t> data_to_id;
+            std::map<size_t, TD> id_to_data;
+            size_t unique = 0;
+
+        public:
+
+            size_t add_data(const TD data)
+            {
+                if (!data_to_id.contains(data))
+                {
+                    data_to_id[data] = unique;
+                    id_to_data[unique] = data;
+                    unique++;
+                }
+                return get_id(data);
+            }
+
+            inline size_t get_id_count() const
+            {
+                return unique;
+            }
+
+            size_t get_id(const TD data) const
+            {
+                return data_to_id.at(data);
+            }
+
+            size_t get_data(const size_t id) const
+            {
+                return id_to_data.at(id);
+            }
+        };
+
         template <typename T = int64_t>
         struct graph_weighted
         {
@@ -797,6 +833,8 @@ namespace utility
             {
                 return vertex_count;
             }
+
+            inline void set_vertex_count(size_t c) { vertex_count = c; }
 
             void add_twodirectional_edge(size_t v1, size_t v2, T w1, T w2)
             {

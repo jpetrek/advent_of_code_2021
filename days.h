@@ -126,3 +126,5 @@
 #include "Day3_2026.h"
 #include "Day4_2026.h"
 #include "Day5_2026.h"
+#include "Day6_2026.h"
+#include "Day7_2026.h"
