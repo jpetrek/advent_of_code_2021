@@ -6,7 +6,7 @@ template<>
 class day<16, 2024> : public day_base<16,2024>
 {
     typedef point_2d_generic<long> position;
-    typedef direction_2d_generic<long> direction;
+    typedef direction_2d direction;
 
     typedef std::map<position, char> area_map;
     typedef std::map<position, long> score_board_simple;
@@ -30,7 +30,7 @@ class day<16, 2024> : public day_base<16,2024>
         if (actual == finish) return;
         for (const auto& m : moves.at(actual_direction))
         {
-            auto new_postion = add(actual, m.first);
+            auto new_postion = actual + m.first;
             if (maze.at(new_postion) != '#')
             {
                 traverse_fast(maze, new_postion, m.first, finish, actual_score + m.second, score);
@@ -56,7 +56,7 @@ class day<16, 2024> : public day_base<16,2024>
 
         for (const auto& m : moves.at(actual_direction))
         {
-            auto new_postion = add(actual, m.first);
+            auto new_postion = actual + m.first;
             if (maze.at(new_postion) != '#')
                 {
                 if (traverse(best_path_score, maze, new_postion, m.first, finish, actual_score + m.second, score, points))

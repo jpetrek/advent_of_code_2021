@@ -10,7 +10,7 @@ class day<12, 2024> : public day_base<12, 2024>
 {
     typedef std::vector<std::vector<char>> garden_map;
     typedef point_2d_generic<long> coords;
-    typedef direction_2d_generic<long>::name dir;
+    typedef direction_2d::name dir;
 
     const std::vector<direction::name> directions = { direction::up, direction::right, direction::down, direction::left };
 
@@ -20,10 +20,10 @@ class day<12, 2024> : public day_base<12, 2024>
     {
         for (auto direction : directions)
         {
-            coords new_position = add(actual, direction);
+            coords new_position = actual + direction;
             if (!garden.contains(new_position))
             {
-                if (is_outside_2D_array(space, new_position) || get_value(space, new_position) != garden_id)
+                if (is_outside_2d_array(space, new_position) || get_value(space, new_position) != garden_id)
                 {
                     borders.insert({ new_position, direction });
                 }

@@ -10,7 +10,7 @@ class day<20, 2024> : public day_base<20, 2024>
 {
     typedef std::vector<std::vector<char>> maze;
     typedef point_2d_generic<long> coords;
-    typedef direction_2d_generic<long>::name dir;
+    typedef direction_2d::name dir;
     const std::vector<direction::name> directions = { direction::up, direction::right, direction::down, direction::left };
 
     size_t get_nr_of_shortcuts_over(const std::vector<coords>& path_points, size_t cheat_limit)
@@ -62,8 +62,8 @@ class day<20, 2024> : public day_base<20, 2024>
             distances_to_end[pos] = dist;
             for (const auto d : directions)
             {
-                auto new_pos = add(pos, d);
-                if (is_inside_2D_array(race_track, new_pos) && !distances_to_end.contains(new_pos))
+                auto new_pos = pos + d;
+                if (is_inside_2d_array(race_track, new_pos) && !distances_to_end.contains(new_pos))
                 {
                     if ((race_track.at(new_pos.y).at(new_pos.x) == '.') || (race_track.at(new_pos.y).at(new_pos.x) == 'S'))
                     {

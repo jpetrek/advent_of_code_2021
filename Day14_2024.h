@@ -6,7 +6,7 @@ template<>
 class day<14, 2024> : public day_base<14,2024>
 {
     typedef point_2d_generic<long> coords;
-    typedef direction_2d_generic<long>::diference increments;
+    typedef difference_2d_generic<long> increments;
 
     struct robot
     {

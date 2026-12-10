@@ -24,14 +24,14 @@ class day<6, 2024> : public day_base<6,2024>
         while (!finish)
         {
             visited.insert(position);
-            position = add(position, direction);
-            if (is_outside_2D_array(space, position))
+            position = position + direction;
+            if (is_outside_2d_array(space, position))
             {
                 finish = true;
             }
             else if (get_value(space, position) == wall_id)
             {
-                position = sub(position, direction);
+                position = position - direction;
                 direction = rotation.at(direction);
             }
         }
@@ -49,15 +49,15 @@ class day<6, 2024> : public day_base<6,2024>
             if (visited.contains({ position,dir })) return true;
             
             visited.insert({ position,dir });
-            position = add(position, dir);
+            position = position + dir;
 
-            if (is_outside_2D_array(space, position))
+            if (is_outside_2d_array(space, position))
             {
                 finish = true;
             }
             else if ((get_value(space, position) == wall_id) || (position == additional_obstacle))
             {
-                position = sub(position, dir);
+                position = position - dir;
                 dir = rotation.at(dir);
             }
         }

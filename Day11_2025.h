@@ -7,7 +7,7 @@ using namespace utility::math;
 template<>
 class day<11, 2025> : public day_base<11,2025>
 {
-    inline bool is_test() const override { return false; }
+    inline bool is_test() const override { return true; }
 
     template<typename T>
     size_t count_paths_with_required_nodes(const graph_weighted_map<T>& graph, size_t s, size_t t, const std::vector<size_t>& required)
@@ -78,6 +78,6 @@ class day<11, 2025> : public day_base<11,2025>
             });
 
         set_star1_result(count_paths_with_required_nodes(g, name_to_node_id.at("you"), name_to_node_id.at("out"), {}));
-        set_star2_result(count_paths_with_required_nodes(g, name_to_node_id.at("svr"), name_to_node_id.at("out"), { name_to_node_id.at("dac") ,name_to_node_id.at("fft") }));
+ //       set_star2_result(count_paths_with_required_nodes(g, name_to_node_id.at("svr"), name_to_node_id.at("out"), { name_to_node_id.at("dac") ,name_to_node_id.at("fft") }));
     }
 };

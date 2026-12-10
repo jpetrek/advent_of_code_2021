@@ -14,14 +14,14 @@ class day<18, 2024> : public day_base<18, 2024>
     graph_weighted<uint64_t> contruct_graph(const long max_x, const long max_y, const std::set<coords>& space) const
     {
         graph_weighted<uint64_t> gw(max_x * max_y);
-        for_2D_rectangle_space<long>(0, max_x, 0, max_y, [&](auto x, auto y)
+        for_2d_rectangle_space<long>(0, max_x, 0, max_y, [&](auto x, auto y)
             {
                 coords location = { x,y };
                 if (!space.contains(location))
                 {
                     for (auto w : where_to_go)
                     {
-                        auto new_location = add(location, w);
+                        auto new_location = location + w;
                         if ((new_location.x >= 0) && (new_location.x < max_x) && (new_location.y >= 0) && (new_location.y < max_y) && (!space.contains(new_location)))
                         {
                             gw.add_twodirectional_edge(y * max_x + x, new_location.y * max_x + new_location.x, 1, 1);

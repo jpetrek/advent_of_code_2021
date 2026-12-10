@@ -5,9 +5,10 @@ template<>
 class day<4, 2024> : public day_base<4,2024>
 {
     typedef std::vector<std::string> string_array;
-    typedef direction_2d_generic<int> d_2D;
-    
-    bool find_word(const  string_array& data, const std::string& input, int x, int y, d_2D::diference d) const
+    typedef direction_2d d_2D;
+    typedef difference_2d_generic<int> difference;
+
+    bool find_word(const  string_array& data, const std::string& input, int x, int y, difference d) const
     {
         bool search_in_progress = true;
         size_t input_index = 0;
@@ -31,10 +32,10 @@ class day<4, 2024> : public day_base<4,2024>
     
     bool check_shape(const string_array& data, const int x, const int y, const std::vector<std::string> shape)
     {
-        return find_word(data, shape[0], x, y, d_2D::name_to_diff(d_2D::nw)) &&
-               find_word(data, shape[1], x, y, d_2D::name_to_diff(d_2D::ne)) &&
-               find_word(data, shape[2], x, y, d_2D::name_to_diff(d_2D::sw)) &&
-               find_word(data, shape[3], x, y, d_2D::name_to_diff(d_2D::se));
+        return find_word(data, shape[0], x, y, d_2D::name_to_diff<int>(d_2D::nw)) &&
+               find_word(data, shape[1], x, y, d_2D::name_to_diff<int>(d_2D::ne)) &&
+               find_word(data, shape[2], x, y, d_2D::name_to_diff<int>(d_2D::sw)) &&
+               find_word(data, shape[3], x, y, d_2D::name_to_diff<int>(d_2D::se));
     }
 
     inline bool is_test() const override { return false; }
@@ -52,7 +53,7 @@ class day<4, 2024> : public day_base<4,2024>
         {
             for (int j = 0; j < data[0].size(); j++)
             {
-                d_2D::do_for_directions(d_2D::eight_directions, [&](const auto dif)
+                d_2D::do_for_directions<int>(d_2D::eight_directions, [&](const auto dif)
                 {
                     sum_1 += find_word(data, "XMAS", j, i, dif);
                 });

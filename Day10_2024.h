@@ -24,8 +24,8 @@ class day<10, 2024> : public day_base<10,2024>
 
         for (auto wt : where_to_go)
         {
-            auto pos = add(current_path.back(), wt);
-            if (is_inside_2D_array(hmap, pos))
+            auto pos = current_path.back() + wt;
+            if (is_inside_2d_array(hmap, pos))
             {
                 if (get_value(hmap, pos) == get_value(hmap, current_path.back()) + 1)
                 {

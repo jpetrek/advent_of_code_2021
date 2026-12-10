@@ -12,7 +12,7 @@ class day<4, 2025> : public day_base<4,2025>
     std::vector<point_2d> get_forklifts(const std::vector<std::vector<char>>& data)
     {
         std::vector<point_2d> result;
-        for_2D_rectangle_space<size_t>(0, data[0].size(), 0, data.size(), [&](auto x, auto y)
+        for_2d_rectangle_space<size_t>(0, data[0].size(), 0, data.size(), [&](auto x, auto y)
         {
             if (data[y][x] == paper_roll)
             {

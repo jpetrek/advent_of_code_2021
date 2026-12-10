@@ -6,15 +6,16 @@ template<>
 class day<8, 2024> : public day_base<8,2024>
 {
     typedef point_2d_generic<long> coords;
-    typedef direction_2d_generic<long> dif;
+    typedef direction_2d dir;
+    typedef difference_2d_generic<long> dif;
 
-    void add_antidote_if_in_limits(const coords c, const dif::diference d, const long max_x, const long max_y, std::set<coords>& antidotes) const
+    void add_antidote_if_in_limits(const coords c, const dif d, const long max_x, const long max_y, std::set<coords>& antidotes) const
     {
         coords nc = { c.x + d.dx, c.y + d.dy };
         if ((nc.x >= 0) && (nc.x < max_x) && (nc.y >= 0) && (nc.y < max_y)) antidotes.insert(nc);
     }
 
-    void add_antidotes_until_in_limits(const coords c, const dif::diference d, const long max_x, const long max_y, std::set<coords>& antidotes) const
+    void add_antidotes_until_in_limits(const coords c, const dif d, const long max_x, const long max_y, std::set<coords>& antidotes) const
     {
         antidotes.insert(c);
         coords nc = c;

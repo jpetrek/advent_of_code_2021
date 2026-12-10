@@ -9,7 +9,7 @@ class day<21, 2024> : public day_base<21, 2024>
 {
     typedef std::vector<std::vector<char>> maze;
     typedef point_2d_generic<long> coords;
-    typedef direction_2d_generic<long>::name dir;
+    typedef direction_2d::name dir;
     const std::vector<direction::name> directions = { direction::up, direction::right, direction::down, direction::left };
     const std::map< direction::name, char> dir_map = { {direction::up, '^'}, {direction::right, '>'}, {direction::down, 'v'}, {direction::left,'<'}};
 
@@ -107,9 +107,9 @@ class day<21, 2024> : public day_base<21, 2024>
 
         for (const auto d : directions)
         {
-            auto new_pos = add(pos, d);
+            auto new_pos = pos + d;
             path.push_back(d);
-            if (is_inside_2D_array<long>(mapping, new_pos))
+            if (is_inside_2d_array<long>(mapping, new_pos))
             {
                 traverse(mapping, new_pos, end, v, path, ret);
             }

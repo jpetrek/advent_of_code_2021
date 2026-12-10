@@ -7,8 +7,7 @@ class day<15, 2024> : public day_base<15,2024>
 {
     typedef point_2d_generic<long> position;
     typedef std::set<std::pair<position, char>> unique_position_and_value;
-    typedef direction_2d_generic<long> direction;
-    typedef std::vector<direction::name> directions;
+    typedef std::vector<direction_2d::name> directions;
     typedef std::map<position, char> storage;
 
     inline bool is_test() const override { return false; }
@@ -17,7 +16,7 @@ class day<15, 2024> : public day_base<15,2024>
     {
         storage space_2;
         position start_2;
-        for_2D_rectangle_space<long>(0, max_x, 0, max_y, [&space, &space_2, &start_2](const auto x, const auto y)
+        for_2d_rectangle_space<long>(0, max_x, 0, max_y, [&space, &space_2, &start_2](const auto x, const auto y)
         {
             if ((space.at({ x, y }) == '.') || (space.at({ x, y }) == '#'))
             {
@@ -45,14 +44,14 @@ class day<15, 2024> : public day_base<15,2024>
         while ((space.at(new_position) != '#') && (space.at(new_position) != '.'))
         {
             movable.insert({ new_position, space.at(new_position) });
-            new_position = add(new_position, move);
+            new_position = new_position + move;
         }
     }
 
     void traverse_crates_2(const storage& space, const position& start, const direction::name move, unique_position_and_value& movable) const
     {
         movable.insert({ start, space.at(start) });
-        auto new_position = add(start, move);
+        auto new_position = start + move;
         if (space.at(new_position) == '[' || space.at(new_position) == ']')
         {
             traverse_crates_2(space, new_position, move, movable);
@@ -75,11 +74,11 @@ class day<15, 2024> : public day_base<15,2024>
             if (star == 1) traverse_crates_1(space, actual, move, movable);
             else traverse_crates_2(space, actual, move, movable);
 
-            if (std::all_of(std::begin(movable), std::end(movable), [&](const auto& pm) { return (space.at(add(pm.first, move)) != '#'); }))
+            if (std::all_of(std::begin(movable), std::end(movable), [&](const auto& pm) { return (space.at(pm.first + move) != '#'); }))
             {
                 for (const auto& m : movable) space[m.first] = '.';
-                for (const auto& m : movable) space[add(m.first, move)] = m.second;
-                actual = add(actual, move);
+                for (const auto& m : movable) space[m.first + move] = m.second;
+                actual = actual + move;
             }
         }
         return space;
@@ -88,7 +87,7 @@ class day<15, 2024> : public day_base<15,2024>
     uint64_t calculate_score(const storage& space, const long max_x, const long max_y, const char id) const
     {
         uint64_t sum = 0;
-        for_2D_rectangle_space<long>(0, max_x, 0, max_y, [&space, &sum, id](const auto x, const auto y)
+        for_2d_rectangle_space<long>(0, max_x, 0, max_y, [&space, &sum, id](const auto x, const auto y)
         {
             if (space.at({ x, y }) == id) sum += 100ull * y + x;
         });

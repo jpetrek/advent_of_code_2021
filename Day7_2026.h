@@ -2,118 +2,100 @@
 #include "helper.h"
 using namespace utility::io;
 
+typedef point_2d_generic<int64_t> position;
+
 template<>
 class day<7, 2026> : public day_base<7,2026>
 {
     inline bool is_test() const override { return false; }
 
-    std::map<size_t, std::set<size_t>> graph;
-    std::map<size_t, bool> on_off;
-
-    std::map<size_t, size_t> distances(size_t start) 
+    std::string solve(const std::map<std::string, int>& variables, const std::vector<std::vector<std::string>>& rules, const std::string target_variable) const 
     {
-        std::map<size_t, size_t> d;
-        std::queue<size_t> q;
+        auto id = variables;
 
-        d[start] = 0;
-        q.push(start);
-
-        while (!q.empty()) 
+        int number_of_variables = 0;
+        for (auto& [name, index] : id)
         {
-            auto current = q.front();
-            q.pop();
-            for (auto next : graph[current]) 
-            {
-                if (!d.count(next)) 
-                {
-                    d[next] = d[current] + 1;
-                    q.push(next);
-                }
+            if (name != target_variable) index = number_of_variables++;
+        }
+        id[target_variable] = number_of_variables++;
+
+        std::vector<std::vector<double>> m(rules.size(), std::vector<double>(number_of_variables + 2, 0));
+        for (int i = 0; i < (int)rules.size(); i++)
+        {
+            auto& r = rules[i];
+            m[i][id[r[0]]] += 1;
+
+            if (r[2] == "at") {
+                m[i][number_of_variables] = stod(r[3]);
+                m[i][number_of_variables + 1] = stod(r[4]);
+            }
+            else if (r[2] == "between") {
+                m[i][id[r[0]]] += 1;
+                m[i][id[r[3]]] -= 1;
+                m[i][id[r[5]]] -= 1;
+            }
+            else {
+                m[i][id[r[5]]] -= 1;
+                m[i][number_of_variables] = stod(r[2]);
+                m[i][number_of_variables + 1] = stod(r[3]);
             }
         }
-        return d;
-    }
 
-    void print_screen(const std::vector<std::vector<char>>& s) const
-    {
-        for (size_t y = 0; y < s.size(); y++)
-        {
-            for (size_t x = 0; x < s[0].size(); x++)
+        m = gaussian_elimination(m, number_of_variables);
+
+        const double eps = 1e-9;
+        size_t targetColumn = number_of_variables - 1;
+        for (const auto& r : m) {
+            bool isolated = abs(r[targetColumn]) >= eps;
+            for (size_t col = 0; col < targetColumn; col++)
             {
-                std::cout << s[y][x];
+                if (abs(r[col]) >= eps)
+                    isolated = false;
             }
-            std::cout << std::endl;
+
+            if (isolated)
+            {
+                double coefficient = r[targetColumn];
+                return std::to_string(llround(r[number_of_variables] / coefficient)) + "," + std::to_string(llround(r[number_of_variables + 1] / coefficient));
+            }
         }
-        std::cout << std::endl;
+        return "No unique solution for target variable '" +target_variable+"'";
     }
 
     void run_internal() override
     {
-        size_t sum_1 = 0;
-        size_t sum_2 = 0;
+        std::vector<std::vector<std::string>> rules;
+        std::map<std::string, int> variables;
 
-        input_reader().read_by_line_until_condition_met_or_eof<size_t>(file_reader::empty_line_condition(), [&](const auto& line, const auto)
-        {
-            auto pos = line.find("->");
-            auto [o_f, from] = vector_to_pair<std::string>(split(line.substr(0, pos - 1),' '));
-            auto cons = split(line.substr(pos + 3), ',');
-            on_off[stoull(from)] = o_f == "ON";
-            for (const auto to_str : cons)
+        input_reader().read_by_line_until_condition_met_or_eof<size_t>(file_reader::no_condition(), [&](const auto& l, const auto line_number)
             {
-                graph[stoull(from)].insert(stoull(to_str));
-                if (!on_off.contains(stoull(to_str)))
+                auto line = l;
+
+                replace(line.begin(), line.end(), ',', ' ');
+                std::stringstream in(line);
+                std::vector<std::string> r;
+                std::string word;
+                while (in >> word) r.push_back(word);
+
+                if (!r.empty())
                 {
-                    on_off[stoull(to_str)] = false;
-                }
-                graph[stoull(to_str)].insert(stoull(from));
-            }
-        });
+                    variables[r[0]] = 0;
 
-        std::vector<size_t> corners;
-        for (auto& [id, neighbors] : graph)
-        {
-            if (neighbors.size() == 2) corners.push_back(id);
-        }
-
-        for (auto c : corners)
-        {
-            auto cornerA = c;
-            auto dA = distances(cornerA);
-            std::vector<std::pair<size_t, size_t>> cornersB;
-
-            for (auto cB : corners)
-            {
-                if (cB != cornerA)
-                {
-                    const auto distance = dA.at(cB);
-                    if ((cornersB.size() == 1) && (cornersB[0].second > distance)) cornersB.clear();
-                    if ((cornersB.empty()) || cornersB[0].second == distance) cornersB.push_back({ cB, distance });
-                }
-            }
-
-            for (auto cornerB : cornersB)
-            {
-                auto dB = distances(cornerB.first);
-                size_t side = dA[cornerB.first];
-                
-                auto position = [&](size_t id)
-                {
-                    size_t x = (dA[id] - dB[id] + side) / 2;
-                    size_t y = dA[id] - x;
-                    return std::pair<size_t, size_t>{x, y};
-                };
-
-                std::vector<std::vector<char>> screen(side + 1, std::vector<char>(side + 1, '.'));
-                for (const auto& [id, neighbors] : graph)
-                {
-                    if (on_off.at(id))
+                    if (r[2] == "between") 
                     {
-                        auto p = position(id);
-                        screen[p.second][p.first] = '#';
+                        variables[r[3]] = 0;
+                        variables[r[5]] = 0;
                     }
+                    else if (r[2] != "at") 
+                    {
+                        variables[r[5]] = 0;
+                    }
+                    rules.push_back(r);
                 }
-                print_screen(screen);
-            }
-        }
+            });
+
+        set_star1_result(solve(variables, rules, "SHOVEL"));
+        set_star2_result(solve(variables, rules, "X"));
     }
 };

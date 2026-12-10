@@ -336,7 +336,19 @@
     <ClInclude Include="Day6_2026.h">
       <Filter>2026</Filter>
     </ClInclude>
+    <ClInclude Include="Day25_2026.h">
+      <Filter>2026</Filter>
+    </ClInclude>
     <ClInclude Include="Day7_2026.h">
+      <Filter>2026</Filter>
+    </ClInclude>
+    <ClInclude Include="Day8_2026.h">
+      <Filter>2026</Filter>
+    </ClInclude>
+    <ClInclude Include="Day9_2026.h">
+      <Filter>2026</Filter>
+    </ClInclude>
+    <ClInclude Include="Day10_2026.h">
       <Filter>2026</Filter>
     </ClInclude>
   </ItemGroup>

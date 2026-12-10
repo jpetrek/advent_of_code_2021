@@ -2,14 +2,15 @@
 #include "helper.h"
 
 typedef point_2d_generic<long> point_2d;
-typedef direction_2d_generic<long> direction;
+typedef direction_2d direction;
+typedef difference_2d_generic<long> difference;
 typedef std::set<point_2d_generic<size_t>> map_points;
 
 
 template<>
 class day<14, 2023> : public day_base<14, 2023>
 {
-    std::pair< map_points, map_points > do_tilt(const map_points& solid_rocks, map_points empty_space, map_points movable_rocks, const direction::diference direction, const size_t width, const size_t height)
+    std::pair< map_points, map_points > do_tilt(const map_points& solid_rocks, map_points empty_space, map_points movable_rocks, const difference direction, const size_t width, const size_t height)
     {
         bool move = true;
         while (move)
@@ -77,7 +78,7 @@ class day<14, 2023> : public day_base<14, 2023>
         }
         h = y;
         
-        auto [es, mr]= do_tilt(solid_rocks, empty_space, movable_rocks, direction::name_to_diff(direction::name::north), w, h);
+        auto [es, mr]= do_tilt(solid_rocks, empty_space, movable_rocks, direction::name_to_diff<long>(direction::name::north), w, h);
         set_star1_result(calculate_load(mr, w, h));
 
         std::map<map_points, size_t> cache;
@@ -88,7 +89,7 @@ class day<14, 2023> : public day_base<14, 2023>
         while (!cycle_identified)
         {
             cycle++;
-            for (const auto direction : direction::generate_diferences({ direction::name::north, direction::name::west, direction::name::south, direction::name::east }))
+            for (const auto direction : direction::generate_diferences<long>({ direction::name::north, direction::name::west, direction::name::south, direction::name::east }))
             {
                 auto [es, mr] = do_tilt(solid_rocks, empty_space, movable_rocks, direction, w, h);
                 empty_space = es;

@@ -130,14 +130,14 @@ namespace utility
         }
 
         template<typename T>
-        struct direction_2d_generic
+        struct difference_2d_generic
         {
-            struct diference
-            {
-                T dx;
-                T dy;
-            };
+            T dx;
+            T dy;
+        };
 
+        struct direction_2d
+        {
             enum name
             {
                 n = 0,
@@ -174,68 +174,98 @@ namespace utility
             inline static const std::vector<name> four_directions = { name::n, name::s, name::e, name::w };
             inline static const std::vector<name> eight_directions = { name::n, name::s, name::e, name::w, name::ne, name::nw, name::se, name::sw };
 
-            static diference name_to_diff(const name n) { return data[n]; }
+            template<typename T>
+            static difference_2d_generic<T> name_to_diff(const name n) 
+            { 
+                static const std::vector<difference_2d_generic<T>> data = { { 0, -1 }, { 1, -1 }, { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 } ,{ -1, -1 } };
+                return data[n]; 
+            }
 
             static name char_to_name(const char c) { return translation.at(c);}
 
-            static std::vector<diference> generate_diferences(const std::vector<name>& names)
+            template<typename T>
+            static std::vector<difference_2d_generic<T>> generate_diferences(const std::vector<name>& names)
             {
-                std::vector<diference> ret;
-                for (auto d : names) ret.push_back(name_to_diff(d));
+                std::vector<difference_2d_generic<T>> ret;
+                for (auto d : names) ret.push_back(name_to_diff<T>(d));
                 return ret;
             }
 
-            static void do_for_directions(const std::vector<name>& names, std::function<void(const diference dif)> action)
+            template<typename T = long>
+            static void do_for_directions(const std::vector<name>& names, std::function<void(const difference_2d_generic<T> dif)> action)
             {
-                for (auto d : generate_diferences(names))
+                for (auto d : generate_diferences<T>(names))
                 {
                     action(d);
                 }
             }
-
-        private:
-            inline static const std::vector<diference> data = { { 0, -1 }, { 1, -1 }, { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 } ,{ -1, -1 } };
         };
 
-        template <typename T>
-        point_2d_generic<T> add(const point_2d_generic<T> orig, const typename direction_2d_generic<T>::name dir)
+        template <typename T, typename D>
+        auto operator+( const point_2d_generic<T>& point, const difference_2d_generic<D>& diff)
         {
-            auto d = direction_2d_generic<T>::name_to_diff(dir);
-            return { orig.x + d.dx, orig.y + d.dy };
+            using result_type = decltype(point.x + diff.dx);
+            return point_2d_generic<result_type>{ point.x + diff.dx, point.y + diff.dy};
+        }
+
+        template <typename T, typename D>
+        auto operator-(const point_2d_generic<T>& point, const difference_2d_generic<D>& diff)
+        {
+            using result_type = decltype(point.x - diff.dx);
+            return point_2d_generic<result_type>{ point.x - diff.dx, point.y - diff.dy};
+        }
+
+        template <typename T, typename D>
+        point_2d_generic<T>& operator+=( point_2d_generic<T>& point, const difference_2d_generic<D>& diff)
+        {
+            point.x += diff.dx;
+            point.y += diff.dy;
+            return point;
+        }
+
+        template <typename T, typename D>
+        point_2d_generic<T>& operator-=( point_2d_generic<T>& point, const difference_2d_generic<D>& diff)
+        {
+            point.x -= diff.dx;
+            point.y -= diff.dy;
+            return point;
         }
 
         template <typename T>
-        point_2d_generic<T> add(const point_2d_generic<T> orig, const typename direction_2d_generic<T>::difference d)
+        auto operator+(const point_2d_generic<T>& point, direction_2d::name direction)
         {
-            return { orig.x + d.dx, orig.y + d.dy };
-        }
-
-
-        template <typename T>
-        point_2d_generic<T> sub(const point_2d_generic<T> orig, const typename direction_2d_generic<T>::name dir)
-        {
-            auto d = direction_2d_generic<T>::name_to_diff(dir);
-            return { orig.x - d.dx, orig.y - d.dy };
+            return point + direction_2d::name_to_diff<T>(direction);
         }
 
         template <typename T>
-        point_2d_generic<T> sub(const point_2d_generic<T> orig, const typename direction_2d_generic<T>::difference d)
+        auto operator-( const point_2d_generic<T>& point, direction_2d::name direction)
         {
-            return { orig.x - d.dx, orig.y - d.dy };
+            return point - direction_2d::name_to_diff<T>(direction);
+        }
+
+        template <typename T>
+        point_2d_generic<T>& operator+=( point_2d_generic<T>& point, direction_2d::name direction)
+        {
+            return point += direction_2d::name_to_diff<T>(direction);
+        }
+
+        template <typename T>
+        point_2d_generic<T>& operator-=( point_2d_generic<T>& point, direction_2d::name direction)
+        {
+            return point -= direction_2d::name_to_diff<T>(direction);
         }
 
         static void do_for_adjacent(size_t width, size_t height, size_t x, size_t y, std::function<void(size_t, size_t)> action)
         {
-            const std::vector<std::pair<int, int>> diffs = { {-1, -1}, {-1, 0}, {-1, 1}, {0,-1}, {0,1}, {1, -1}, {1, 0}, {1, 1} };
-            for (const auto& diff : diffs)
-            {
-                long n_x = static_cast<long>(x) + diff.first;
-                long n_y = static_cast<long>(y) + diff.second;
-                if ((n_x >= 0) && (n_x < width) && (n_y >= 0) && (n_y < height))
+            direction_2d::do_for_directions<long>(direction_2d::eight_directions, [&](auto diff)
                 {
-                    action(n_x, n_y);
-                }
-            }
+                    int64_t n_x = static_cast<int64_t>(x) + diff.dx;
+                    int64_t n_y = static_cast<int64_t>(y) + diff.dy;
+                    if ((n_x >= 0) && (n_x < static_cast<int64_t>(width)) && (n_y >= 0) && (n_y < static_cast<int64_t>(height)))
+                    {
+                        action(n_x, n_y);
+                    }
+                });
         }
 
         template <typename T>
@@ -291,8 +321,20 @@ namespace utility
 {
     namespace arrays
     {
+        template<typename T>
+        size_t get_width(const std::vector < std::vector<T>>& arr)
+        {
+            return arr[0].size();
+        }
+
+        template<typename T>
+        size_t get_height(const std::vector < std::vector<T>>& arr)
+        {
+            return arr.size();
+        }
+        
         template <typename T>
-        void for_2D_rectangle_space(T min_x, T max_x, T min_y, T max_y, std::function<void(const T, const T)> action) 
+        void for_2d_rectangle_space(T min_x, T max_x, T min_y, T max_y, std::function<void(const T, const T)> action) 
         {
             for (T y = min_y; y < max_y; y++)
             {
@@ -304,7 +346,7 @@ namespace utility
         }
 
         template <typename T>
-        void for_3D_rectangle_space(T min_x, T max_x, T min_y, T max_y, T min_z, T max_z, std::function<void(const T, const T, const T)> action)
+        void for_3d_rectangle_space(T min_x, T max_x, T min_y, T max_y, T min_z, T max_z, std::function<void(const T, const T, const T)> action)
         {
             for (T z = min_z; z < max_z; z++)
             {
@@ -332,16 +374,30 @@ namespace utility
             return intersection;
         }
 
-        template <typename TP, typename TA>
-        bool is_outside_2D_array(const TA& a, const geometry::point_2d_generic<TP>& pos)
+        template <typename TP, typename TA, typename TM>
+        bool is_outside_2d_array_after_move(const TA& a, const geometry::point_2d_generic<TP>& pos, const geometry::difference_2d_generic<TM> d)
         {
-            return (pos.x < 0) || (pos.x == a[0].size()) || (pos.y < 0) || (pos.y == a.size());
+            int64_t x = static_cast<int64_t>(pos.x) + d.dx;
+            int64_t y = static_cast<int64_t>(pos.y) + d.dy;
+            return (x < 0) || (x >= static_cast<int64_t>(a[0].size())) || (y < 0) || (y >= static_cast<int64_t>(a.size()));
+        }
+
+        template <typename TP, typename TA, typename TM>
+        bool is_inside_2d_array_after_move(const TA& a, const geometry::point_2d_generic<TP>& pos, const geometry::difference_2d_generic<TM> d)
+        {
+            return !is_outside_2d_array_after_move(a, pos, d);
         }
 
         template <typename TP, typename TA>
-        bool is_inside_2D_array(const TA& a, const geometry::point_2d_generic<TP>& pos)
+        bool is_outside_2d_array(const TA& a, const geometry::point_2d_generic<TP>& pos)
         {
-            return !is_outside_2D_array(a, pos);
+            return (pos.x < 0) || (pos.x >= a[0].size()) || (pos.y < 0) || (pos.y >= a.size());
+        }
+
+        template <typename TP, typename TA>
+        bool is_inside_2d_array(const TA& a, const geometry::point_2d_generic<TP>& pos)
+        {
+            return !is_outside_2d_array(a, pos);
         }
 
         template <typename TP, typename TA>
@@ -992,6 +1048,46 @@ namespace utility
         {
             return (v - static_cast<T>(v)) == 0;
         }
+
+        static auto gaussian_elimination(const std::vector<std::vector<double>>& input_matrix, const size_t variableCount)
+        {
+            auto m = input_matrix;
+            const double eps = 1e-9;
+            size_t row = 0;
+
+            for (size_t col = 0; col < variableCount && row < m.size(); col++)
+            {
+                // Find a usable pivot in this column.
+                size_t best = row;
+
+                for (size_t i = row + 1; i < m.size(); i++)
+                {
+                    if (abs(m[i][col]) > abs(m[best][col]))
+                        best = i;
+                }
+
+                if (abs(m[best][col]) >= eps)
+                {
+                    swap(m[row], m[best]);
+
+                    // Eliminate this column only in the rows below.
+                    for (size_t i = row + 1; i < m.size(); i++) {
+                        double factor = m[i][col] / m[row][col];
+                        m[i][col] = 0;
+
+                        for (size_t j = col + 1; j < m[i].size(); j++)
+                            m[i][j] -= factor * m[row][j];
+                    }
+                    row++;
+                }
+            }
+
+            return m;
+        }
+
+
+
+
     };
 };
 
