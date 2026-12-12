@@ -131,4 +131,6 @@
 #include "Day8_2026.h"
 #include "Day9_2026.h"
 #include "Day10_2026.h"
+#include "Day11_2026.h"
+#include "Day12_2026.h"
 #include "Day25_2026.h"

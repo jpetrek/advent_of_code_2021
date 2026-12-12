@@ -104,6 +104,8 @@ namespace utility
         template <typename T>
         struct interval_generic
         {
+            interval_generic() :interval_generic(0, 0) {}
+            interval_generic(const T min_, const T max_) : min(min_), max(max_) {}
             T min;
             T max;
         };
@@ -333,6 +335,14 @@ namespace utility
             return arr.size();
         }
         
+        template<typename T, typename D> 
+        bool is_within_borders(T min_x, T min_y, T max_x, T max_y, T x, T y, D dx, D dy)
+        {
+            int64_t nx = static_cast<int64_t>(x) + dx;
+            int64_t ny = static_cast<int64_t>(y) + dy;
+            return (nx >= static_cast<int64_t>(min_x)) && (nx < static_cast<int64_t>(max_x)) && (ny >= static_cast<int64_t>(min_y)) && (ny < static_cast<int64_t>(max_y));
+        }
+
         template <typename T>
         void for_2d_rectangle_space(T min_x, T max_x, T min_y, T max_y, std::function<void(const T, const T)> action) 
         {
@@ -1286,6 +1296,15 @@ namespace utility
                 ret.push_back(digit_char_to_value<T>(c));
             }
             return ret;
+        }
+
+        template <typename T>
+        void for_each_backwards(const T& a, std::function<void(const typename T::value_type&)> f)
+        {
+            for (int64_t i = a.size() - 1; i >= 0; i--)
+            {
+                f(a[i]);
+            }
         }
     };
 };

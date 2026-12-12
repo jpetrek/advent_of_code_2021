@@ -351,6 +351,12 @@
     <ClInclude Include="Day10_2026.h">
       <Filter>2026</Filter>
     </ClInclude>
+    <ClInclude Include="Day11_2026.h">
+      <Filter>2026</Filter>
+    </ClInclude>
+    <ClInclude Include="Day12_2026.h">
+      <Filter>2026</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="2021">
